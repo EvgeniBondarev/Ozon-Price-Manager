@@ -1,0 +1,578 @@
+* {
+    font-family: 'Inter', sans-serif;
+}
+
+.ozon-gradient {
+    background: linear-gradient(135deg, #005bff 0%, #0047cc 100%);
+}
+
+.ozon-btn {
+    background: #005bff;
+    transition: all 0.2s;
+}
+
+.ozon-btn:hover {
+    background: #0047cc;
+}
+
+.card-hover:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(0, 91, 255, 0.15);
+}
+
+.index-super {
+    background: linear-gradient(135deg, #8b5cf6 0%, #6d28d9 100%);
+}
+
+.index-green {
+    background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+}
+
+.index-yellow {
+    background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+}
+
+.index-red {
+    background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+}
+
+.index-none {
+    background: linear-gradient(135deg, #6b7280 0%, #4b5563 100%);
+}
+
+.loading {
+    animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+@keyframes pulse {
+    0%, 100% {
+        opacity: 1;
+    }
+    50% {
+        opacity: 0.5;
+    }
+}
+
+.slide-in {
+    animation: slideIn 0.3s ease-out;
+}
+
+@keyframes slideIn {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+::-webkit-scrollbar {
+    width: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: #f1f5f9;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #005bff;
+    border-radius: 4px;
+}
+
+/* Company Popover Styles */
+#companyPopover {
+    animation: fadeIn 0.2s ease-out;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.group:hover #companyPopover {
+    display: block;
+}
+
+/* Custom Dropdown Styles */
+.custom-select {
+    position: relative;
+    width: 100%;
+}
+
+.custom-select-button {
+    width: 100%;
+    padding: 0.75rem 1rem;
+    padding-right: 2.5rem;
+    border: 2px solid #e5e7eb;
+    border-radius: 0.75rem;
+    background: white;
+    font-size: 0.875rem;
+    text-align: left;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 2.75rem;
+}
+
+.custom-select-button:hover {
+    border-color: #005bff;
+}
+
+.custom-select-button.active {
+    border-color: #005bff;
+    box-shadow: 0 0 0 3px rgba(0, 91, 255, 0.1);
+}
+
+.custom-select-button .selected-text {
+    flex: 1;
+    color: #111827;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.custom-select-button .arrow {
+    position: absolute;
+    right: 1rem;
+    width: 0;
+    height: 0;
+    border-left: 5px solid transparent;
+    border-right: 5px solid transparent;
+    border-top: 6px solid #6b7280;
+    transition: transform 0.2s;
+    pointer-events: none;
+}
+
+.custom-select-button.active .arrow {
+    transform: rotate(180deg);
+    border-top-color: #005bff;
+}
+
+.custom-select-dropdown {
+    position: absolute;
+    top: calc(100% + 4px);
+    left: 0;
+    right: 0;
+    background: white;
+    border: 2px solid #e5e7eb;
+    border-radius: 0.75rem;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+    z-index: 1000;
+    max-height: 300px;
+    overflow-y: auto;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-10px);
+    transition: all 0.2s;
+}
+
+.custom-select-dropdown.active {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+}
+
+.custom-select-search {
+    padding: 0.75rem;
+    border-bottom: 1px solid #e5e7eb;
+    position: sticky;
+    top: 0;
+    background: white;
+    z-index: 10;
+}
+
+.custom-select-search input {
+    width: 100%;
+    padding: 0.5rem;
+    border: 1px solid #e5e7eb;
+    border-radius: 0.5rem;
+    font-size: 0.875rem;
+    outline: none;
+    transition: border-color 0.2s;
+}
+
+.custom-select-search input:focus {
+    border-color: #005bff;
+}
+
+.custom-select-options {
+    padding: 0.25rem;
+}
+
+.custom-select-group {
+    padding: 0.5rem 0;
+}
+
+.custom-select-group-label {
+    padding: 0.5rem 0.75rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: #6b7280;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.custom-select-option {
+    padding: 0.625rem 0.75rem;
+    cursor: pointer;
+    border-radius: 0.5rem;
+    font-size: 0.875rem;
+    color: #111827;
+    transition: all 0.15s;
+    margin: 0.125rem 0;
+    display: flex;
+    align-items: center;
+}
+
+.custom-select-option:hover {
+    background: #f3f4f6;
+    color: #005bff;
+}
+
+.custom-select-option.selected {
+    background: #eff6ff;
+    color: #005bff;
+    font-weight: 500;
+}
+
+.custom-select-option.disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.custom-select-option.disabled:hover {
+    background: transparent;
+    color: #111827;
+}
+
+/* Scrollbar для dropdown */
+.custom-select-dropdown::-webkit-scrollbar {
+    width: 6px;
+}
+
+.custom-select-dropdown::-webkit-scrollbar-track {
+    background: #f1f5f9;
+    border-radius: 0 0.75rem 0.75rem 0;
+}
+
+.custom-select-dropdown::-webkit-scrollbar-thumb {
+    background: #cbd5e1;
+    border-radius: 3px;
+}
+
+.custom-select-dropdown::-webkit-scrollbar-thumb:hover {
+    background: #94a3b8;
+}
+
+/* Улучшенные стили для кастомных select */
+.custom-select-button:focus {
+    outline: none;
+    border-color: #005bff;
+    box-shadow: 0 0 0 3px rgba(0, 91, 255, 0.1);
+}
+
+.custom-select-option {
+    position: relative;
+}
+
+.custom-select-option.selected::before {
+    content: '✓';
+    position: absolute;
+    right: 0.75rem;
+    color: #005bff;
+    font-weight: bold;
+}
+
+/* Анимация для опций */
+@keyframes fadeInOption {
+    from {
+        opacity: 0;
+        transform: translateX(-5px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+.custom-select-option {
+    animation: fadeInOption 0.15s ease-out;
+}
+
+/* Улучшенный стиль для групп */
+.custom-select-group:not(:first-child) {
+    border-top: 1px solid #e5e7eb;
+    margin-top: 0.25rem;
+    padding-top: 0.75rem;
+}
+
+/* Скрытие оригинального select */
+select[style*="display: none"] {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+    width: 0;
+    height: 0;
+}
+
+/* Цвета статусов для visibility filter */
+.custom-select-option.status-VISIBLE {
+    border-left: 3px solid #10b981;
+    padding-left: calc(0.75rem - 3px);
+}
+
+.custom-select-option.status-INVISIBLE {
+    border-left: 3px solid #6b7280;
+    padding-left: calc(0.75rem - 3px);
+}
+
+.custom-select-option.status-IN_SALE {
+    border-left: 3px solid #10b981;
+    padding-left: calc(0.75rem - 3px);
+}
+
+.custom-select-option.status-REMOVED_FROM_SALE {
+    border-left: 3px solid #ef4444;
+    padding-left: calc(0.75rem - 3px);
+}
+
+.custom-select-option.status-NOT_MODERATED {
+    border-left: 3px solid #f59e0b;
+    padding-left: calc(0.75rem - 3px);
+}
+
+.custom-select-option.status-MODERATED {
+    border-left: 3px solid #10b981;
+    padding-left: calc(0.75rem - 3px);
+}
+
+.custom-select-option.status-VALIDATION_STATE_PENDING {
+    border-left: 3px solid #3b82f6;
+    padding-left: calc(0.75rem - 3px);
+}
+
+.custom-select-option.status-VALIDATION_STATE_FAIL {
+    border-left: 3px solid #ef4444;
+    padding-left: calc(0.75rem - 3px);
+}
+
+.custom-select-option.status-VALIDATION_STATE_SUCCESS {
+    border-left: 3px solid #10b981;
+    padding-left: calc(0.75rem - 3px);
+}
+
+.custom-select-option.status-MODERATION_BLOCK {
+    border-left: 3px solid #ef4444;
+    padding-left: calc(0.75rem - 3px);
+}
+
+.custom-select-option.status-EMPTY_STOCK {
+    border-left: 3px solid #f97316;
+    padding-left: calc(0.75rem - 3px);
+}
+
+.custom-select-option.status-DISABLED {
+    border-left: 3px solid #6b7280;
+    padding-left: calc(0.75rem - 3px);
+}
+
+.custom-select-option.status-STATE_FAILED {
+    border-left: 3px solid #ef4444;
+    padding-left: calc(0.75rem - 3px);
+}
+
+.custom-select-option.status-READY_TO_SUPPLY {
+    border-left: 3px solid #3b82f6;
+    padding-left: calc(0.75rem - 3px);
+}
+
+.custom-select-option.status-TO_SUPPLY {
+    border-left: 3px solid #3b82f6;
+    padding-left: calc(0.75rem - 3px);
+}
+
+.custom-select-option.status-BANNED {
+    border-left: 3px solid #ef4444;
+    padding-left: calc(0.75rem - 3px);
+}
+
+.custom-select-option.status-QUARANTINE {
+    border-left: 3px solid #f59e0b;
+    padding-left: calc(0.75rem - 3px);
+}
+
+.custom-select-option.status-ARCHIVED {
+    border-left: 3px solid #6b7280;
+    padding-left: calc(0.75rem - 3px);
+}
+
+.custom-select-option.status-OVERPRICED {
+    border-left: 3px solid #f59e0b;
+    padding-left: calc(0.75rem - 3px);
+}
+
+.custom-select-option.status-CRITICALLY_OVERPRICED {
+    border-left: 3px solid #ef4444;
+    padding-left: calc(0.75rem - 3px);
+}
+
+.custom-select-option.status-OVERPRICED_WITH_STOCK {
+    border-left: 3px solid #f97316;
+    padding-left: calc(0.75rem - 3px);
+}
+
+.custom-select-option.status-EMPTY_BARCODE {
+    border-left: 3px solid #f59e0b;
+    padding-left: calc(0.75rem - 3px);
+}
+
+.custom-select-option.status-BARCODE_EXISTS {
+    border-left: 3px solid #10b981;
+    padding-left: calc(0.75rem - 3px);
+}
+
+.custom-select-option.status-IMAGE_ABSENT {
+    border-left: 3px solid #f59e0b;
+    padding-left: calc(0.75rem - 3px);
+}
+
+.custom-select-option.status-PARTIAL_APPROVED {
+    border-left: 3px solid #3b82f6;
+    padding-left: calc(0.75rem - 3px);
+}
+
+/* Цветной индикатор для выбранного статуса в кнопке */
+.custom-select-button.status-VISIBLE .selected-text::before,
+.custom-select-button.status-IN_SALE .selected-text::before,
+.custom-select-button.status-MODERATED .selected-text::before,
+.custom-select-button.status-VALIDATION_STATE_SUCCESS .selected-text::before,
+.custom-select-button.status-BARCODE_EXISTS .selected-text::before {
+    content: '';
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #10b981;
+    margin-right: 8px;
+    vertical-align: middle;
+}
+
+.custom-select-button.status-INVISIBLE .selected-text::before,
+.custom-select-button.status-DISABLED .selected-text::before,
+.custom-select-button.status-ARCHIVED .selected-text::before {
+    content: '';
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #6b7280;
+    margin-right: 8px;
+    vertical-align: middle;
+}
+
+.custom-select-button.status-REMOVED_FROM_SALE .selected-text::before,
+.custom-select-button.status-VALIDATION_STATE_FAIL .selected-text::before,
+.custom-select-button.status-MODERATION_BLOCK .selected-text::before,
+.custom-select-button.status-STATE_FAILED .selected-text::before,
+.custom-select-button.status-BANNED .selected-text::before,
+.custom-select-button.status-CRITICALLY_OVERPRICED .selected-text::before {
+    content: '';
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #ef4444;
+    margin-right: 8px;
+    vertical-align: middle;
+}
+
+.custom-select-button.status-NOT_MODERATED .selected-text::before,
+.custom-select-button.status-QUARANTINE .selected-text::before,
+.custom-select-button.status-OVERPRICED .selected-text::before,
+.custom-select-button.status-EMPTY_BARCODE .selected-text::before,
+.custom-select-button.status-IMAGE_ABSENT .selected-text::before {
+    content: '';
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #f59e0b;
+    margin-right: 8px;
+    vertical-align: middle;
+}
+
+.custom-select-button.status-VALIDATION_STATE_PENDING .selected-text::before,
+.custom-select-button.status-READY_TO_SUPPLY .selected-text::before,
+.custom-select-button.status-TO_SUPPLY .selected-text::before,
+.custom-select-button.status-PARTIAL_APPROVED .selected-text::before {
+    content: '';
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #3b82f6;
+    margin-right: 8px;
+    vertical-align: middle;
+}
+
+.custom-select-button.status-EMPTY_STOCK .selected-text::before,
+.custom-select-button.status-OVERPRICED_WITH_STOCK .selected-text::before {
+    content: '';
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #f97316;
+    margin-right: 8px;
+    vertical-align: middle;
+}
+
+/* Анимации обновления цены */
+.price-card-updating {
+    position: relative;
+    border: 2px solid #dbeafe;
+}
+
+@keyframes progressBar {
+    0% {
+        width: 0%;
+    }
+    50% {
+        width: 70%;
+    }
+    100% {
+        width: 100%;
+    }
+}
+
+.price-progress-bar {
+    animation: progressBar 2s ease-in-out infinite;
+}
+
+/* View Mode Toggle Styles */
+.view-mode-btn {
+    color: #6b7280;
+    background: transparent;
+}
+
+.view-mode-btn:hover {
+    color: #111827;
+    background: rgba(255, 255, 255, 0.5);
+}
+
+.view-mode-btn.active {
+    color: #005bff;
+    background: white;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+

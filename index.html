@@ -1,0 +1,957 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ozon Price Manager</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body class="bg-gray-50 min-h-screen">
+    <!-- Header -->
+    <header class="ozon-gradient text-white shadow-lg sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 bg-white rounded-lg flex items-center justify-center">
+                    <span class="text-blue-600 font-bold text-xl">O</span>
+                </div>
+                <div>
+                    <h1 class="text-xl font-bold">Price Manager</h1>
+                    <p class="text-blue-200 text-xs">Управление ценами товаров</p>
+                </div>
+            </div>
+            <div id="userInfo" class="hidden items-center gap-4">
+                <div class="relative" id="companyInfoContainer" onmouseenter="showCompanyPopover()" onmouseleave="hideCompanyPopover()">
+                    <div class="flex items-center gap-3 cursor-pointer px-3 py-2 rounded-lg hover:bg-white/10 transition">
+                        <div class="text-right">
+                            <p class="text-sm text-blue-200">Компания</p>
+                            <p id="companyName" class="text-sm font-medium text-white max-w-[200px] truncate">Загрузка...</p>
+                        </div>
+                        <svg class="w-4 h-4 text-blue-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                        </svg>
+                    </div>
+                    <!-- Popover с информацией о компании -->
+                    <div id="companyPopover" class="hidden absolute right-0 top-full mt-2 w-96 bg-white rounded-xl shadow-2xl z-50 border border-gray-200" onmouseenter="showCompanyPopover()" onmouseleave="hideCompanyPopover()">
+                        <div class="p-4 max-h-[600px] overflow-y-auto">
+                            <div id="companyPopoverContent" class="text-sm text-gray-800">
+                                <div class="text-center text-gray-400 py-4">Загрузка информации...</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="text-right">
+                    <p class="text-sm text-blue-200">Client ID</p>
+                    <p id="displayClientId" class="text-sm font-medium"></p>
+                </div>
+                <button onclick="logout()" class="bg-white/20 hover:bg-white/30 px-4 py-2 rounded-lg text-sm font-medium transition">
+                    Выйти
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Auth Screen -->
+    <div id="authScreen" class="min-h-[calc(100vh-64px)] flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl p-8 w-full max-w-md slide-in">
+            <div class="text-center mb-8">
+                <div class="w-20 h-20 ozon-gradient rounded-2xl flex items-center justify-center mx-auto mb-4">
+                    <svg class="w-10 h-10 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"></path>
+                    </svg>
+                </div>
+                <h2 class="text-2xl font-bold text-gray-800">Авторизация API</h2>
+                <p class="text-gray-500 mt-2">Введите данные для подключения к Ozon Seller API</p>
+            </div>
+            
+            <form id="authForm" class="space-y-5">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Client-Id *</label>
+                    <input type="text" id="clientId" required
+                        class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent transition"
+                        placeholder="Введите идентификатор клиента">
+                    <p class="text-xs text-gray-400 mt-1">Найдите в личном кабинете Ozon Seller</p>
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Api-Key *</label>
+                    <div class="relative">
+                        <input type="password" id="apiKey" required
+                            class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent transition pr-12"
+                            placeholder="Введите API-ключ">
+                        <button type="button" onclick="togglePassword()" class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600">
+                            <svg id="eyeIcon" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+                
+                <label class="flex items-center gap-2 cursor-pointer">
+                    <input type="checkbox" id="rememberMe" checked class="w-4 h-4 text-blue-600 rounded focus:ring-blue-500">
+                    <span class="text-sm text-gray-600">Запомнить данные</span>
+                </label>
+                
+                <button type="submit" class="w-full ozon-btn text-white py-3 rounded-xl font-semibold text-lg">
+                    Войти
+                </button>
+            </form>
+            
+            <div class="mt-6 p-4 bg-blue-50 rounded-xl">
+                <p class="text-xs text-blue-700">
+                    <strong>Важно:</strong> API-ключ хранится локально в вашем браузере и используется только для запросов к Ozon API.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main App Screen -->
+    <div id="mainScreen" class="hidden">
+        <div class="max-w-7xl mx-auto p-4 md:p-6">
+            <!-- Filters Panel -->
+            <div class="bg-white rounded-2xl shadow-lg p-6 mb-6 slide-in">
+                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6 pb-4 border-b border-gray-200">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center">
+                        <svg class="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"></path>
+                        </svg>
+                        </div>
+                        <div>
+                            <h2 class="text-xl font-bold text-gray-800">Получение цен товаров</h2>
+                            <p class="text-xs text-gray-500 mt-0.5">Фильтрация и поиск товаров по ценам</p>
+                        </div>
+                    </div>
+                    <span class="text-xs text-gray-500 bg-gray-100 px-3 py-1.5 rounded-lg font-mono">v5/product/info/prices</span>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                    <!-- Левая колонка: ID товаров -->
+                    <div class="space-y-4">
+                    <div>
+                            <label class="block text-sm font-semibold text-gray-700 mb-2 flex items-center justify-between">
+                                <span class="flex items-center gap-2">
+                                    <svg class="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"></path>
+                                    </svg>
+                                    Артикулы (offer_id)
+                                </span>
+                                <span id="offerIdsCount" class="text-xs font-medium text-gray-400"></span>
+                            </label>
+                            <textarea id="offerIds" rows="4"
+                                class="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition text-sm font-mono resize-none"
+                                placeholder="Введите артикулы через запятую или каждый с новой строки&#10;Пример: ART-001, ART-002, ART-003"></textarea>
+                            <p class="text-xs text-gray-400 mt-1.5 flex items-center gap-1">
+                                <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                </svg>
+                                Можно указать до 100 артикулов одновременно
+                            </p>
+                    </div>
+                    
+                    <div>
+                            <label class="block text-sm font-semibold text-gray-700 mb-2 flex items-center justify-between">
+                                <span class="flex items-center gap-2">
+                                    <svg class="w-4 h-4 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 20l4-16m2 16l4-16M6 9h14M4 15h14"></path>
+                                    </svg>
+                                    Product ID
+                                </span>
+                                <span id="productIdsCount" class="text-xs font-medium text-gray-400"></span>
+                            </label>
+                            <textarea id="productIds" rows="4"
+                                class="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition text-sm font-mono resize-none"
+                                placeholder="Введите Product ID через запятую или каждый с новой строки&#10;Пример: 12345678, 87654321"></textarea>
+                            <p class="text-xs text-gray-400 mt-1.5 flex items-center gap-1">
+                                <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                </svg>
+                                Можно указать до 100 Product ID одновременно
+                            </p>
+                        </div>
+                    </div>
+                    
+                    <!-- Правая колонка: Фильтры -->
+                    <div class="space-y-4">
+                    <div>
+                            <label class="block text-sm font-semibold text-gray-700 mb-2 flex items-center gap-2">
+                                <svg class="w-4 h-4 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"></path>
+                                </svg>
+                                Фильтр по видимости
+                            </label>
+                            <select id="visibility" class="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition text-sm bg-white">
+                            <option value="ALL">Все товары</option>
+                                <optgroup label="Основные статусы">
+                            <option value="VISIBLE">Видимые</option>
+                            <option value="INVISIBLE">Скрытые</option>
+                                    <option value="IN_SALE">В продаже</option>
+                                    <option value="REMOVED_FROM_SALE">Сняты с продажи</option>
+                                </optgroup>
+                                <optgroup label="Модерация">
+                            <option value="NOT_MODERATED">Не прошли модерацию</option>
+                            <option value="MODERATED">Прошли модерацию</option>
+                                    <option value="VALIDATION_STATE_PENDING">На проверке</option>
+                                    <option value="VALIDATION_STATE_FAIL">Ошибки проверки</option>
+                                    <option value="VALIDATION_STATE_SUCCESS">Проверка пройдена</option>
+                                    <option value="MODERATION_BLOCK">Блокировка модерации</option>
+                                </optgroup>
+                                <optgroup label="Статусы товаров">
+                                    <option value="EMPTY_STOCK">Нет в наличии</option>
+                            <option value="DISABLED">Отключены</option>
+                            <option value="STATE_FAILED">Ошибки создания</option>
+                            <option value="READY_TO_SUPPLY">Готовы к поставке</option>
+                            <option value="TO_SUPPLY">Для поставки</option>
+                            <option value="BANNED">Заблокированы</option>
+                                    <option value="QUARANTINE">На карантине</option>
+                                    <option value="ARCHIVED">В архиве</option>
+                                </optgroup>
+                                <optgroup label="Цены">
+                            <option value="OVERPRICED">Завышена цена</option>
+                            <option value="CRITICALLY_OVERPRICED">Критически завышена цена</option>
+                                    <option value="OVERPRICED_WITH_STOCK">Завышена цена, есть остаток</option>
+                                </optgroup>
+                                <optgroup label="Прочее">
+                            <option value="EMPTY_BARCODE">Без штрихкода</option>
+                            <option value="BARCODE_EXISTS">Со штрихкодом</option>
+                                    <option value="IMAGE_ABSENT">Без изображения</option>
+                            <option value="PARTIAL_APPROVED">Частично одобрены</option>
+                                </optgroup>
+                        </select>
+                    </div>
+                    
+                    <div>
+                            <label class="block text-sm font-semibold text-gray-700 mb-2 flex items-center gap-2">
+                                <svg class="w-4 h-4 text-orange-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+                                </svg>
+                                Лимит записей
+                            </label>
+                            <div class="relative">
+                        <input type="number" id="limit" min="1" max="1000" value="100"
+                                    class="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition text-sm">
+                                <div class="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-gray-400">
+                                    макс. 1000
+                                </div>
+                            </div>
+                            <p class="text-xs text-gray-400 mt-1.5">Количество товаров в одном запросе</p>
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-semibold text-gray-700 mb-2 flex items-center gap-2">
+                                <svg class="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                </svg>
+                                Индекс для расчета цены с Ozon Картой
+                            </label>
+                            <div class="relative">
+                                <input type="number" id="priceIndex" step="0.01" min="0" max="1" value="0.91"
+                                    class="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition text-sm">
+                            </div>
+                            <p class="text-xs text-gray-400 mt-1.5">Коэффициент для расчета цены с Ozon Картой (по умолчанию 0.91)</p>
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-semibold text-gray-700 mb-2 flex items-center gap-2">
+                                <svg class="w-4 h-4 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                </svg>
+                                Индекс для корректировки цены
+                            </label>
+                            <div class="relative">
+                                <input type="number" id="correctionIndex" step="0.01" min="0.01" max="1" value="0.91"
+                                    class="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition text-sm">
+                            </div>
+                            <p class="text-xs text-gray-400 mt-1.5">Коэффициент для расчета новой цены (по умолчанию 0.91)</p>
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-semibold text-gray-700 mb-2 flex items-center gap-2">
+                                <svg class="w-4 h-4 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"></path>
+                                </svg>
+                                Процент корректировки
+                            </label>
+                            <div class="relative">
+                                <input type="number" id="correctionPercent" step="0.1" min="0" max="100" value="2"
+                                    class="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition text-sm">
+                                <div class="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-gray-400">
+                                    %
+                                </div>
+                            </div>
+                            <p class="text-xs text-gray-400 mt-1.5">Процент скидки для применения к новой цене (по умолчанию 2%)</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="flex flex-wrap gap-3 pt-4 border-t border-gray-200">
+                    <button onclick="fetchPrices()" class="ozon-btn text-white px-6 py-3 rounded-xl font-semibold flex items-center gap-2 shadow-md hover:shadow-lg transition">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                        </svg>
+                        Получить цены
+                    </button>
+                    <button onclick="loadMore()" id="loadMoreBtn" class="hidden bg-gray-100 hover:bg-gray-200 text-gray-700 px-6 py-3 rounded-xl font-semibold flex items-center gap-2 transition shadow-sm">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
+                        </svg>
+                        Загрузить ещё
+                    </button>
+                    <button onclick="clearResults()" class="bg-gray-100 hover:bg-gray-200 text-gray-700 px-6 py-3 rounded-xl font-semibold transition shadow-sm flex items-center gap-2">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                        </svg>
+                        Очистить
+                    </button>
+                </div>
+            </div>
+
+            <!-- Filters Bar -->
+            <div id="filtersBar" class="hidden bg-white rounded-2xl shadow-lg p-6 mb-6 slide-in">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="text-lg font-bold text-gray-800 flex items-center gap-2">
+                        <svg class="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"></path>
+                        </svg>
+                        Фильтры товаров
+                    </h3>
+                    <button onclick="clearFilters()" class="text-sm text-gray-500 hover:text-gray-700 flex items-center gap-1">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                        </svg>
+                        Сбросить
+                    </button>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <!-- Поиск -->
+                    <div class="relative">
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Поиск</label>
+                        <div class="relative">
+                            <input type="text" id="filterSearch" placeholder="Артикул или Product ID"
+                                class="w-full px-4 py-2 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition text-sm"
+                                oninput="onSearchInput()"
+                                onfocus="showSearchHistory()"
+                                onkeydown="handleSearchKeydown(event)"
+                                autocomplete="off">
+                            <button onclick="clearSearchInput()" id="clearSearchBtn" class="hidden absolute right-2 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 p-1">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                                </svg>
+                            </button>
+                        </div>
+                        <!-- История поиска -->
+                        <div id="searchHistoryDropdown" class="hidden absolute top-full left-0 right-0 mt-1 bg-white border-2 border-gray-200 rounded-xl shadow-lg z-50 max-h-60 overflow-y-auto"
+                             onmousedown="preventHideSearchHistory()">
+                            <div class="p-2">
+                                <div class="flex items-center justify-between px-2 py-1 mb-1">
+                                    <span class="text-xs font-semibold text-gray-500">История поиска</span>
+                                    <button onclick="clearSearchHistory(); updateSearchHistoryDisplay();" class="text-xs text-gray-400 hover:text-gray-600">
+                                        Очистить
+                                    </button>
+                                </div>
+                                <div id="searchHistoryList" class="space-y-1">
+                                    <!-- История будет добавлена динамически -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Фильтр по индексу -->
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Индекс</label>
+                        <select id="filterIndex" class="w-full px-4 py-2 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition text-sm"
+                            onchange="applyFilters()">
+                            <option value="">Все индексы</option>
+                            <option value="SUPER">Супервыгодный</option>
+                            <option value="GREEN">Выгодный</option>
+                            <option value="YELLOW">Умеренный</option>
+                            <option value="RED">Невыгодный</option>
+                            <option value="WITHOUT_INDEX">Без индекса</option>
+                        </select>
+                    </div>
+                    
+                    <!-- Фильтр по цене -->
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Цена от</label>
+                        <input type="number" id="filterPriceMin" placeholder="Мин. цена" min="0"
+                            class="w-full px-4 py-2 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition text-sm"
+                            oninput="applyFilters()">
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Цена до</label>
+                        <input type="number" id="filterPriceMax" placeholder="Макс. цена" min="0"
+                            class="w-full px-4 py-2 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition text-sm"
+                            oninput="applyFilters()">
+                    </div>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mt-4">
+                    <!-- Фильтр по комиссии FBS -->
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Комиссия FBS от (%)</label>
+                        <input type="number" id="filterCommissionFBS" placeholder="Мин. комиссия" min="0" max="100" step="0.1"
+                            class="w-full px-4 py-2 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition text-sm"
+                            oninput="applyFilters()">
+                    </div>
+                    
+                    <!-- Фильтр по комиссии FBO -->
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Комиссия FBO от (%)</label>
+                        <input type="number" id="filterCommissionFBO" placeholder="Мин. комиссия" min="0" max="100" step="0.1"
+                            class="w-full px-4 py-2 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition text-sm"
+                            oninput="applyFilters()">
+                    </div>
+                    
+                    <!-- Фильтр по наличию новой цены -->
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Новая цена</label>
+                        <select id="filterHasNewPrice" class="w-full px-4 py-2 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition text-sm"
+                            onchange="applyFilters()">
+                            <option value="">Все товары</option>
+                            <option value="yes">С рассчитанной ценой</option>
+                            <option value="no">Без рассчитанной цены</option>
+                        </select>
+                    </div>
+                    
+                    <!-- Фильтр по акциям Ozon -->
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Акции Ozon</label>
+                        <select id="filterOzonActions" class="w-full px-4 py-2 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition text-sm"
+                            onchange="applyFilters()">
+                            <option value="">Все товары</option>
+                            <option value="yes">С акциями</option>
+                            <option value="no">Без акций</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <!-- Сортировка -->
+                <div class="mt-6 pt-6 border-t border-gray-200">
+                    <div class="flex items-center gap-4">
+                        <h4 class="text-sm font-semibold text-gray-700 flex items-center gap-2">
+                            <svg class="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4h13M3 8h9m-9 4h6m4 0l4-4m0 0l4 4m-4-4v12"></path>
+                            </svg>
+                            Сортировка:
+                        </h4>
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <select id="sortBy" class="px-4 py-2 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition text-sm bg-white"
+                                onchange="applySorting()">
+                                <option value="none">Без сортировки</option>
+                                <option value="price_asc">Цена (по возрастанию)</option>
+                                <option value="price_desc">Цена (по убыванию)</option>
+                                <option value="index">Индекс</option>
+                                <option value="commission_fbs">Комиссия FBS</option>
+                                <option value="commission_fbo">Комиссия FBO</option>
+                                <option value="offer_id">Артикул</option>
+                                <option value="product_id">Product ID</option>
+                                <option value="new_price_asc">Новая цена (по возрастанию)</option>
+                                <option value="new_price_desc">Новая цена (по убыванию)</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- View Mode Toggle and Bulk Actions -->
+            <div id="viewModeToggle" class="hidden flex items-center justify-between mb-6">
+                <div class="flex items-center gap-4">
+                    <div class="flex items-center gap-2">
+                        <span class="text-sm font-medium text-gray-700">Вид отображения:</span>
+                        <div class="flex bg-gray-100 rounded-lg p-1">
+                            <button id="viewCardsBtn" onclick="setViewMode('cards')" 
+                                class="px-4 py-2 rounded-md text-sm font-medium transition flex items-center gap-2 view-mode-btn active">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"></path>
+                                </svg>
+                                Карточки
+                            </button>
+                            <button id="viewListBtn" onclick="setViewMode('list')" 
+                                class="px-4 py-2 rounded-md text-sm font-medium transition flex items-center gap-2 view-mode-btn">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+                                </svg>
+                                Список
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- Bulk Actions Panel -->
+                    <div id="bulkActionsPanel" class="hidden flex items-center gap-3 bg-blue-50 border-2 border-blue-200 rounded-lg px-4 py-2">
+                        <span class="text-sm font-semibold text-blue-900">
+                            Выбрано: <span id="selectedCount">0</span>
+                        </span>
+                        <div class="h-4 w-px bg-blue-300"></div>
+                        <button onclick="selectAllItems()" class="text-sm text-blue-700 hover:text-blue-900 font-medium">
+                            Выбрать все
+                        </button>
+                        <button onclick="deselectAllItems()" class="text-sm text-blue-700 hover:text-blue-900 font-medium">
+                            Снять выделение
+                        </button>
+                        <div class="h-4 w-px bg-blue-300"></div>
+                        <button onclick="bulkUpdatePrices()" 
+                            class="bg-green-600 hover:bg-green-700 text-white px-4 py-1.5 rounded-lg font-semibold text-sm transition flex items-center gap-2">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path>
+                            </svg>
+                            Применить ко всем выбранным
+                        </button>
+                    </div>
+                    
+                    <!-- Export Button -->
+                    <button id="exportBtn" onclick="showExportModal()" 
+                        class="hidden bg-blue-600 hover:bg-blue-700 text-white px-4 py-1.5 rounded-lg font-semibold text-sm transition flex items-center gap-2">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                        </svg>
+                        Экспорт
+                    </button>
+                </div>
+            </div>
+
+            <!-- Stats Bar -->
+            <div id="statsBar" class="hidden grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+                <div class="bg-white rounded-xl p-4 shadow-md">
+                    <p class="text-sm text-gray-500">Всего товаров</p>
+                    <p id="statTotal" class="text-2xl font-bold text-gray-800">0</p>
+                </div>
+                <div class="bg-white rounded-xl p-4 shadow-md">
+                    <p class="text-sm text-gray-500">Загружено</p>
+                    <p id="statLoaded" class="text-2xl font-bold text-blue-600">0</p>
+                </div>
+                <div class="bg-white rounded-xl p-4 shadow-md">
+                    <p class="text-sm text-gray-500">Средняя цена</p>
+                    <p id="statAvgPrice" class="text-2xl font-bold text-green-600">0 ₽</p>
+                </div>
+                <div class="bg-white rounded-xl p-4 shadow-md">
+                    <p class="text-sm text-gray-500">Индекс "Выгодный"</p>
+                    <p id="statGreenIndex" class="text-2xl font-bold text-emerald-600">0</p>
+                </div>
+            </div>
+
+            <!-- Loading State -->
+            <div id="loadingState" class="hidden">
+                <div class="bg-white rounded-2xl shadow-lg p-12 text-center">
+                    <div class="w-16 h-16 border-4 border-blue-600 border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
+                    <p class="text-gray-600 font-medium">Загрузка данных...</p>
+                </div>
+            </div>
+
+            <!-- Error State -->
+            <div id="errorState" class="hidden">
+                <div class="bg-red-50 border border-red-200 rounded-2xl p-6 text-center">
+                    <svg class="w-12 h-12 text-red-500 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
+                    </svg>
+                    <p id="errorMessage" class="text-red-700 font-medium mb-2"></p>
+                    <p class="text-red-500 text-sm">Проверьте правильность Client-Id и Api-Key</p>
+                </div>
+            </div>
+
+            <!-- Empty State -->
+            <div id="emptyState" class="hidden">
+                <div class="bg-white rounded-2xl shadow-lg p-12 text-center">
+                    <svg class="w-20 h-20 text-gray-300 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4"></path>
+                    </svg>
+                    <p class="text-gray-500 font-medium">Товары не найдены</p>
+                    <p class="text-gray-400 text-sm mt-1">Попробуйте изменить параметры фильтрации</p>
+                </div>
+            </div>
+
+            <!-- Results Grid -->
+            <div id="resultsGrid" class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notifications Container -->
+    <div id="toastContainer" class="fixed top-4 right-4 z-[10000] space-y-2"></div>
+
+    <!-- Bulk Progress Modal -->
+    <div id="bulkProgressModal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-2xl slide-in">
+            <div class="p-6">
+                <div class="flex items-center gap-3 mb-4">
+                    <div class="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center">
+                        <svg class="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path>
+                        </svg>
+                    </div>
+                    <h3 class="text-xl font-bold text-gray-800">Массовое обновление цен</h3>
+                </div>
+                
+                <div class="mb-4">
+                    <div class="flex items-center justify-between mb-2">
+                        <span id="bulkProgressText" class="text-sm font-medium text-gray-700">Подготовка...</span>
+                        <span id="bulkProgressPercent" class="text-sm font-semibold text-blue-600">0%</span>
+                    </div>
+                    <div class="w-full bg-gray-200 rounded-full h-3 overflow-hidden">
+                        <div id="bulkProgressBar" class="bg-gradient-to-r from-blue-500 to-green-500 h-full transition-all duration-300" style="width: 0%"></div>
+                    </div>
+                </div>
+                
+                <div class="bg-gray-50 rounded-xl p-4 max-h-96 overflow-y-auto">
+                    <div id="bulkProgressList" class="space-y-1">
+                        <!-- Список товаров будет добавлен динамически -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Confirm Bulk Update Modal -->
+    <div id="confirmBulkUpdateModal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md slide-in">
+            <div class="p-6">
+                <div class="flex items-center gap-3 mb-4">
+                    <div class="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center">
+                        <svg class="w-6 h-6 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path>
+                        </svg>
+                    </div>
+                    <h3 class="text-xl font-bold text-gray-800">Подтверждение массового обновления</h3>
+                </div>
+                <div class="mb-6">
+                    <p class="text-gray-600 mb-4">Вы уверены, что хотите обновить цены для выбранных товаров?</p>
+                    <div class="bg-gray-50 rounded-xl p-4 space-y-3">
+                        <div class="flex justify-between items-center">
+                            <span class="text-sm text-gray-600">Количество товаров:</span>
+                            <span class="font-semibold text-gray-800" id="bulkConfirmCount">0</span>
+                        </div>
+                        <div class="pt-2 border-t border-gray-200">
+                            <p class="text-xs text-gray-500 mb-2">Будут обновлены цены для всех выбранных товаров с рассчитанной новой ценой.</p>
+                            <div class="bg-blue-50 border border-blue-200 rounded-lg p-3">
+                                <div class="flex items-start gap-2">
+                                    <svg class="w-5 h-5 text-blue-600 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                    </svg>
+                                    <div>
+                                        <p class="text-xs font-semibold text-blue-900 mb-1">Важно:</p>
+                                        <p class="text-xs text-blue-800">Процесс обновления может занять некоторое время. Не закрывайте страницу до завершения операции.</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="flex gap-3">
+                    <button onclick="closeBulkConfirmModal()" class="flex-1 bg-gray-100 hover:bg-gray-200 text-gray-700 px-4 py-3 rounded-xl font-semibold transition">
+                        Отмена
+                    </button>
+                    <button id="confirmBulkUpdateBtn" onclick="confirmBulkPriceUpdate()" class="flex-1 bg-green-600 hover:bg-green-700 text-white px-4 py-3 rounded-xl font-semibold transition flex items-center justify-center gap-2">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path>
+                        </svg>
+                        Применить ко всем
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Confirm Rollback Modal -->
+    <div id="confirmRollbackModal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md slide-in">
+            <div class="p-6">
+                <div class="flex items-center gap-3 mb-4">
+                    <div class="w-12 h-12 bg-orange-100 rounded-full flex items-center justify-center">
+                        <svg class="w-6 h-6 text-orange-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6"></path>
+                        </svg>
+                    </div>
+                    <h3 class="text-xl font-bold text-gray-800">Подтверждение отката цены</h3>
+                </div>
+                <div class="mb-6">
+                    <p class="text-gray-600 mb-4">Вы уверены, что хотите откатить цену товара к предыдущему значению?</p>
+                    <div class="bg-gray-50 rounded-xl p-4 space-y-2">
+                        <div class="flex justify-between items-center">
+                            <span class="text-sm text-gray-600">Товар:</span>
+                            <span class="font-semibold" id="rollbackProductName"></span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-sm text-gray-600">Текущая цена:</span>
+                            <span class="font-medium text-gray-800" id="rollbackCurrentPrice"></span>
+                        </div>
+                        <div class="flex justify-between items-center pt-2 border-t border-gray-200">
+                            <span class="text-sm font-semibold text-gray-700">Цена после отката:</span>
+                            <span class="font-bold text-orange-600 text-lg" id="rollbackTargetPrice"></span>
+                        </div>
+                        <div class="pt-2 border-t border-gray-200">
+                            <div class="flex items-center gap-2 text-xs text-gray-500">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                </svg>
+                                <span>Откат будет сохранен в истории изменений</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="flex gap-3">
+                    <button onclick="closeRollbackModal()" class="flex-1 bg-gray-100 hover:bg-gray-200 text-gray-700 px-4 py-3 rounded-xl font-semibold transition">
+                        Отмена
+                    </button>
+                    <button id="confirmRollbackBtn" onclick="confirmRollbackPrice()" class="flex-1 bg-orange-600 hover:bg-orange-700 text-white px-4 py-3 rounded-xl font-semibold transition flex items-center justify-center gap-2">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6"></path>
+                        </svg>
+                        Откатить цену
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Confirm Price Update Modal -->
+    <div id="confirmPriceModal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md slide-in">
+            <div class="p-6">
+                <div class="flex items-center gap-3 mb-4">
+                    <div class="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center">
+                        <svg class="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
+                    </div>
+                    <h3 class="text-xl font-bold text-gray-800">Подтверждение обновления цены</h3>
+                </div>
+                <div class="mb-6">
+                    <p class="text-gray-600 mb-4">Вы уверены, что хотите обновить цену товара?</p>
+                    <div class="bg-gray-50 rounded-xl p-4 space-y-2">
+                        <div class="flex justify-between items-center">
+                            <span class="text-sm text-gray-600">Товар:</span>
+                            <span class="font-semibold" id="confirmProductName"></span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-sm text-gray-600">Текущая цена:</span>
+                            <span class="font-medium text-gray-800" id="confirmCurrentPrice"></span>
+                        </div>
+                        <div class="flex justify-between items-center pt-2 border-t border-gray-200">
+                            <span class="text-sm font-semibold text-gray-700">Новая цена:</span>
+                            <span class="font-bold text-green-600 text-lg" id="confirmNewPrice"></span>
+                        </div>
+                    </div>
+                </div>
+                <div class="flex gap-3">
+                    <button onclick="closeConfirmModal()" class="flex-1 bg-gray-100 hover:bg-gray-200 text-gray-700 px-4 py-3 rounded-xl font-semibold transition">
+                        Отмена
+                    </button>
+                    <button id="confirmUpdateBtn" onclick="confirmPriceUpdate()" class="flex-1 bg-green-600 hover:bg-green-700 text-white px-4 py-3 rounded-xl font-semibold transition">
+                        Обновить цену
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Export Modal -->
+    <div id="exportModal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md slide-in">
+            <div class="p-6">
+                <div class="flex items-center gap-3 mb-4">
+                    <div class="w-12 h-12 bg-purple-100 rounded-full flex items-center justify-center">
+                        <svg class="w-6 h-6 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                        </svg>
+                    </div>
+                    <h3 class="text-xl font-bold text-gray-800">Экспорт данных</h3>
+                </div>
+                <div class="mb-6">
+                    <p class="text-gray-600 mb-4">Выберите данные для экспорта:</p>
+                    <div class="bg-gray-50 rounded-xl p-4 space-y-3 mb-4">
+                        <div>
+                            <label class="flex items-center gap-3 cursor-pointer">
+                                <input type="radio" name="exportType" value="all" checked class="w-4 h-4 text-blue-600 border-gray-300 focus:ring-blue-500">
+                                <div>
+                                    <span class="font-semibold text-gray-800">Все товары</span>
+                                    <p class="text-xs text-gray-500">Экспорт всех загруженных товаров</p>
+                                </div>
+                            </label>
+                        </div>
+                        <div>
+                            <label class="flex items-center gap-3 cursor-pointer">
+                                <input type="radio" name="exportType" value="filtered" class="w-4 h-4 text-blue-600 border-gray-300 focus:ring-blue-500">
+                                <div>
+                                    <span class="font-semibold text-gray-800">Отфильтрованные товары</span>
+                                    <p class="text-xs text-gray-500">Экспорт товаров с учетом текущих фильтров</p>
+                                </div>
+                            </label>
+                        </div>
+                        <div>
+                            <label class="flex items-center gap-3 cursor-pointer">
+                                <input type="radio" name="exportType" value="selected" class="w-4 h-4 text-blue-600 border-gray-300 focus:ring-blue-500">
+                                <div>
+                                    <span class="font-semibold text-gray-800">Выбранные товары</span>
+                                    <p class="text-xs text-gray-500">Экспорт только выбранных товаров (<span id="exportSelectedCount">0</span>)</p>
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <p class="text-gray-600 mb-3">Выберите формат файла:</p>
+                    <div class="bg-gray-50 rounded-xl p-4 space-y-3 mb-4">
+                        <div>
+                            <label class="flex items-center gap-3 cursor-pointer">
+                                <input type="radio" name="exportFormat" value="csv" checked class="w-4 h-4 text-blue-600 border-gray-300 focus:ring-blue-500">
+                                <div>
+                                    <span class="font-semibold text-gray-800">CSV</span>
+                                    <p class="text-xs text-gray-500">Формат CSV (открывается в Excel)</p>
+                                </div>
+                            </label>
+                        </div>
+                        <div>
+                            <label class="flex items-center gap-3 cursor-pointer">
+                                <input type="radio" name="exportFormat" value="excel" class="w-4 h-4 text-blue-600 border-gray-300 focus:ring-blue-500">
+                                <div>
+                                    <span class="font-semibold text-gray-800">Excel</span>
+                                    <p class="text-xs text-gray-500">Формат Excel (.xlsx)</p>
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <div class="w-full bg-blue-50 border border-blue-200 rounded-lg p-3">
+                        <div class="flex items-start gap-2">
+                            <svg class="w-5 h-5 text-blue-600 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                            </svg>
+                            <div class="flex-1 min-w-0">
+                                <p class="text-xs font-semibold text-blue-900 mb-1">В экспорт включены:</p>
+                                <p class="text-xs text-blue-800 break-words">ID товара, артикул, цены, комиссии, индексы, расчеты (новая цена, цена с Ozon Картой)</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="flex flex-col sm:flex-row gap-3">
+                    <button onclick="closeExportModal()" class="flex-1 bg-gray-100 hover:bg-gray-200 text-gray-700 px-4 py-3 rounded-xl font-semibold transition">
+                        Отмена
+                    </button>
+                    <button onclick="confirmExport()" class="flex-1 bg-blue-600 hover:bg-blue-700 text-white px-4 py-3 rounded-xl font-semibold transition flex items-center justify-center gap-2">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                        </svg>
+                        Экспортировать
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Competitor Price Modal -->
+    <div id="competitorPriceModal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto slide-in">
+            <div class="sticky top-0 bg-white border-b border-gray-200 p-6 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <div class="w-12 h-12 bg-orange-100 rounded-full flex items-center justify-center">
+                        <svg class="w-6 h-6 text-orange-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                        </svg>
+                    </div>
+                    <div>
+                        <h3 class="text-xl font-bold text-gray-800">Цена у конкурента</h3>
+                        <p id="competitorProductInfo" class="text-sm text-gray-500 mt-1"></p>
+                    </div>
+                </div>
+                <button onclick="closeCompetitorPriceModal()" class="text-gray-400 hover:text-gray-600 p-2">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
+            </div>
+            <div id="competitorPriceContent" class="p-6">
+                <div class="text-center text-gray-400 py-12">
+                    <svg class="w-16 h-16 mx-auto mb-4 opacity-50 animate-spin" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+                    </svg>
+                    <p class="text-lg font-medium">Загрузка данных...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Product Attributes Modal -->
+    <div id="productAttributesModal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-4xl max-h-[90vh] overflow-y-auto slide-in">
+            <div class="sticky top-0 bg-white border-b border-gray-200 p-6 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <div class="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center">
+                        <svg class="w-6 h-6 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                        </svg>
+                    </div>
+                    <div>
+                        <h3 class="text-xl font-bold text-gray-800">Характеристики товара</h3>
+                        <p id="attributesProductInfo" class="text-sm text-gray-500 mt-1"></p>
+                    </div>
+                </div>
+                <button onclick="closeProductAttributesModal()" class="text-gray-400 hover:text-gray-600 p-2">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
+            </div>
+            <div id="productAttributesContent" class="p-6">
+                <div class="text-center text-gray-400 py-12">
+                    <svg class="w-16 h-16 mx-auto mb-4 opacity-50 animate-spin" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+                    </svg>
+                    <p class="text-lg font-medium">Загрузка характеристик...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Price History Modal -->
+    <div id="priceHistoryModal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto slide-in">
+            <div class="sticky top-0 bg-white border-b border-gray-200 p-6 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <div class="w-12 h-12 bg-purple-100 rounded-full flex items-center justify-center">
+                        <svg class="w-6 h-6 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
+                    </div>
+                    <div>
+                        <h3 class="text-xl font-bold text-gray-800">История изменений цен</h3>
+                        <p id="historyProductInfo" class="text-sm text-gray-500 mt-1"></p>
+                    </div>
+                </div>
+                <button onclick="closePriceHistoryModal()" class="text-gray-400 hover:text-gray-600 p-2">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
+            </div>
+            <div id="priceHistoryContent" class="p-6">
+                <div class="text-center text-gray-400 py-8">
+                    <svg class="w-16 h-16 mx-auto mb-4 opacity-50" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                    </svg>
+                    <p>Загрузка истории...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Product Detail Modal -->
+    <div id="productModal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-4xl max-h-[90vh] overflow-y-auto slide-in">
+            <div class="sticky top-0 bg-white border-b border-gray-200 p-4 flex items-center justify-between">
+                <h3 id="modalTitle" class="text-lg font-bold text-gray-800"></h3>
+                <button onclick="closeModal()" class="text-gray-400 hover:text-gray-600 p-2">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
+            </div>
+            <div id="modalContent" class="p-6">
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
